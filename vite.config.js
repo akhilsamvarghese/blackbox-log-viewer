@@ -6,6 +6,9 @@ export default {
     build: {
         sourcemap: true,
     },
+    server: {
+        cors: true,
+    },
     plugins: [
         VitePWA({
             registerType: 'autoUpdate',
