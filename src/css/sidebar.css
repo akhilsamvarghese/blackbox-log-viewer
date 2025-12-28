@@ -1,0 +1,200 @@
+/* Hide original top controls bar */
+.video-top-controls {
+    display: none !important;
+}
+
+/* Sidebar styling - Hidden by default */
+aside {
+    font-family: 'Inter', sans-serif;
+    display: none;
+    /* No background or border for the container itself */
+}
+
+/* Show sidebar when log or video is loaded */
+html.has-log aside,
+html.has-video aside {
+    display: block;
+}
+
+/* Adjust main pane for sidebar - Default state (no sidebar) */
+.main-pane {
+    margin-left: 0 !important;
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+}
+
+/* Adjust main pane when sidebar is visible */
+html.has-log .main-pane,
+html.has-video .main-pane {
+    margin-left: 320px !important;
+    width: auto !important;
+    /* Let browser calculate width based on margin */
+    padding-top: 16px !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    position: relative;
+    /* Ensure z-index works */
+    box-sizing: border-box;
+}
+
+/* Fix graph row to fill available width and account for sidebar */
+html.has-log .graph-row,
+html.has-video .graph-row {
+    left: 320px !important;
+    width: calc(100% - 350px) !important;
+    /* 100% - (320px sidebar + 30px original margin) */
+    top: 96px !important;
+    /* 80px navbar + 16px padding */
+}
+
+.main-pane .graph-row {
+    width: 100% !important;
+    margin-left: 0 !important;
+    position: relative;
+}
+
+/* Ensure log-graph takes full width and height */
+.main-pane .log-graph {
+    width: 100% !important;
+    left: 0 !important;
+    position: relative;
+}
+
+/* Fix the canvas to use full width */
+.main-pane #graphCanvas {
+    width: 100% !important;
+}
+
+/* Fix timeline slider */
+.main-pane .log-seek-bar {
+    width: 100% !important;
+    margin-left: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+}
+
+/* Fix status bar */
+.main-pane .log-info {
+    margin-left: 0 !important;
+    width: 100% !important;
+}
+
+/* Sidebar control styling */
+.sidebar-control .btn {
+    display: block;
+    width: 100%;
+    padding: 12px 16px;
+    margin-bottom: 8px;
+    font-size: 14px;
+    text-align: left;
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.sidebar-control .btn:hover {
+    background: #f9fafb;
+    border-color: #d1d5db;
+}
+
+.sidebar-control .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.sidebar-control .btn-group .btn {
+    flex: 1 1 auto;
+    min-width: 45%;
+    margin-bottom: 0;
+}
+
+/* Fix slider width in sidebar */
+.sidebar-control .noUi-target {
+    width: 100% !important;
+    margin: 10px 0 !important;
+}
+
+/* Override fixed width from main.css */
+.sidebar-control.playback-rate-control,
+.sidebar-control.graph-zoom-control {
+    width: 100% !important;
+    margin-right: 0 !important;
+    padding: 0 8px;
+    /* Add padding for handles */
+    box-sizing: border-box;
+    overflow: visible !important;
+    /* Allow handles to extend */
+}
+
+/* Fix slider handles and tooltips */
+.sidebar-control .noUi-handle {
+    width: 24px !important;
+    height: 24px !important;
+    left: -12px !important;
+    top: -8px !important;
+    background: #fff !important;
+    border: 1px solid #d1d5db !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1) !important;
+    border-radius: 4px !important;
+    cursor: pointer;
+}
+
+/* Hide default handle styling markers if present */
+.sidebar-control .noUi-handle:before,
+.sidebar-control .noUi-handle:after {
+    display: none !important;
+}
+
+/* Sidebar scrollbar styling */
+aside::-webkit-scrollbar {
+    width: 6px;
+}
+
+aside::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+aside::-webkit-scrollbar-thumb {
+    background: #d4d4d8;
+    border-radius: 3px;
+}
+
+aside::-webkit-scrollbar-thumb:hover {
+    background: #a1a1aa;
+}
+
+/* Make glyphicons larger in sidebar */
+aside .glyphicon {
+    font-size: 16px;
+}
+
+/* Fix map overlay position */
+.map_canvas {
+    right: 0 !important;
+}
+
+/* Ensure bottom timeline is not covered */
+#log-seek-bar {
+    z-index: 50 !important;
+    /* Higher than sidebar z-40 */
+    position: relative !important;
+    width: 100% !important;
+}
+
+/* Fix Values Table and Config File position when sidebar is visible */
+html.has-log.has-table-overlay .log-field-values,
+html.has-video.has-table-overlay .log-field-values,
+html.has-log.has-config .configuration-file,
+html.has-video.has-config .configuration-file {
+    left: 335px !important;
+    /* 320px sidebar + 15px margin */
+    width: calc(100% - 350px) !important;
+    /* 100% - (320px + 30px) */
+    top: 96px !important;
+    /* Adjust top to match navbar (80px + 16px) */
+    z-index: 30 !important;
+}

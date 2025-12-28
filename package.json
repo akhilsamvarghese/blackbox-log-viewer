@@ -1,0 +1,53 @@
+{
+  "name": "blackbox-explorer",
+  "productName": "Blackbox Explorer",
+  "displayName": "Blackbox Explorer",
+  "description": "Crossplatform blackbox analitics tool.",
+  "version": "2025.12.0",
+  "main": "index.html",
+  "default_locale": "en",
+  "scripts": {
+    "start": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint src",
+    "lint:fix": "eslint src --fix",
+    "format": "prettier --write src"
+  },
+  "repository": {
+    "type": "git",
+    "url": "github.com/betaflight/blackbox-log-viewer"
+  },
+  "author": "The open source project.",
+  "license": "GPL-3.0",
+  "dependencies": {
+    "Leaflet.MultiOptionsPolyline": "hgoebl/Leaflet.MultiOptionsPolyline",
+    "bootstrap": "~3.4.1",
+    "eslint": "^8.24.0",
+    "eslint-config-prettier": "^8.5.0",
+    "html2canvas": "^1.0.0-rc.5",
+    "jquery": "^3.7.1",
+    "jquery-ui": "^1.13.2",
+    "leaflet": "^1.9.3",
+    "leaflet-marker-rotation": "^0.4.0",
+    "lodash": "^4.17.21",
+    "prettier": "^2.8.1",
+    "throttle-debounce": "^5.0.0",
+    "vite": "^5.4.21",
+    "vite-plugin-pwa": "^0.19.7"
+  },
+  "devDependencies": {
+    "autoprefixer": "^10.4.23",
+    "inflection": "1.12.0",
+    "postcss": "^8.5.6",
+    "tailwindcss": "3.4.1",
+    "yarn": "^1.22.0"
+  },
+  "resolutions": {
+    "**/**/lodash.template": "^4.5.0"
+  },
+  "engines": {
+    "node": "24.x"
+  },
+  "packageManager": "yarn@1.22.22+sha512.a6b2f7906b721bba3d67d4aff083df04dad64c399707841b7acf00f6b133b7ac24255f2652fa22ae3534329dc6180534e98d17432037ff6fd140556e2bb3137e"
+}
