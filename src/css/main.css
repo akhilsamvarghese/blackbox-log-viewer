@@ -6,6 +6,113 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Sidebar Layout Overrides */
+.main-pane {
+  position: relative !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+html.has-video .graph-row,
+html.has-log .graph-row {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  bottom: auto !important;
+}
+
+/* Override sidebar container */
+html.has-video .video-top-controls,
+html.has-log .video-top-controls {
+  position: static !important;
+  top: auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  background-color: transparent !important;
+  white-space: normal !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 1.5rem !important;
+}
+
+/* Override sidebar items display */
+.video-top-controls>li {
+  display: block !important;
+  margin-right: 0 !important;
+  margin-bottom: 0 !important;
+  /* Managed by gap */
+}
+
+/* Adjust headings in sidebar */
+.video-top-controls h4 {
+  margin-top: 0 !important;
+  margin-bottom: 0.75rem !important;
+  font-size: 0.75rem !important;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #71717a !important;
+  /* text-muted */
+  font-weight: 600 !important;
+}
+
+/* Adjust log seek bar */
+html.has-video .log-seek-bar,
+html.has-log .log-seek-bar {
+  position: absolute !important;
+  bottom: 1rem !important;
+  left: 1rem !important;
+  right: 1rem !important;
+  width: auto !important;
+  padding: 0 !important;
+  z-index: 50 !important;
+}
+
+/* Ensure status bar is on top */
+#status-bar {
+  z-index: 60 !important;
+}
+
+/* Fix sidebar controls width */
+.video-top-controls .form-inline,
+.video-top-controls .form-group,
+.video-top-controls .btn-group,
+.video-top-controls .playback-rate-expanded,
+.video-top-controls .graph-zoom-expanded,
+.video-top-controls .playback-rate-control,
+.video-top-controls .graph-zoom-control {
+  width: 100% !important;
+  max-width: 100% !important;
+  display: block !important;
+  margin-right: 0 !important;
+}
+
+.video-top-controls input.form-control {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+/* Fix button groups in sidebar to be full width or flex */
+.video-top-controls .btn-group {
+  display: flex !important;
+  width: 100% !important;
+}
+
+.video-top-controls .btn-group .btn {
+  flex: 1;
+}
+
+/* Specific fix for sliders */
+.playback-rate-control,
+.graph-zoom-control {
+  width: 100% !important;
+  margin-top: 5px !important;
+}
+
 body {
   padding-bottom: 0;
   margin: 0;

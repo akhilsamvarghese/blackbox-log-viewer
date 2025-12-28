@@ -24,11 +24,33 @@
 <body>
     <!--  Welcome Page -->
     <!--  Welcome Page -->
-    <div class="welcome-pane">
-        <div class="container">
-            <div class="jumbotron">
-                <h1>AIDA Forensic Integration</h1>
-                <p>Waiting for log file...</p>
+    <div
+        class="welcome-pane fixed inset-0 z-[60] bg-white flex flex-col items-center justify-center text-center p-6 transition-opacity duration-300">
+        <div class="max-w-md w-full space-y-6">
+            <!-- Logo -->
+            <img src="/images/AIDA.png" class="h-16 w-auto mx-auto" alt="AIDA Logo" />
+
+            <!-- Heading -->
+            <h1 class="text-3xl font-bold text-main tracking-tight">AIDA Forensic Integration</h1>
+
+            <!-- Status Text -->
+            <div class="space-y-4">
+                <p class="text-muted text-lg">Waiting for log file...</p>
+
+                <!-- Loading Spinner -->
+                <div id="loading-spinner" class="hidden flex justify-center">
+                    <svg class="animate-spin h-8 w-8 text-brand" xmlns="http://www.w3.org/2000/svg" fill="none"
+                        viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
+                        </circle>
+                        <path class="opacity-75" fill="currentColor"
+                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                        </path>
+                    </svg>
+                </div>
+
+                <!-- Loading Message (Updated by JS) -->
+                <p id="loading-file-text" class="text-brand font-mono text-sm font-medium hidden"></p>
             </div>
         </div>
     </div>
@@ -111,480 +133,500 @@
         </div>
     </nav>
     <!-- Main Page -->
-    <div class="container-fluid main-pane">
-        <ul class="video-top-controls list-unstyled">
-            <li class="log-view-panel">
-                <h4>View</h4>
-                <div class="dropdown view-buttons">
-                    <button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown" id="view-menu">
-                        View
-                        <span class="caret"></span>
-                    </button>
-                    <ul class="dropdown-menu" role="menu" aria-labelledby="view-menu">
-                        <li>
-                            <a href="#" class="open-header-dialog auto-hide-menu" data-toggle="tooltip"
-                                title="View/hide header">
-                                <span class="glyphicon glyphicon-info-sign"></span> Header
-                                <span class="pull-right">H</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="#" class="view-table auto-hide-menu" data-toggle="tooltip"
-                                title="View/hide statistics display">
-                                <span class="glyphicon glyphicon-list-alt"></span> Values Table
-                                <span class="pull-right">T</span>
-                            </a>
-                        </li>
-                        <li class="divider"></li>
-                        <li class="dropdown-header">Overlay</li>
-                        <li>
-                            <a href="#" id="auto-hide-menu" class="view-video auto-hide-menu" data-toggle="tooltip"
+    <!-- Main Page Layout -->
+    <div class="flex h-[calc(100vh-80px)] overflow-hidden">
+        <!-- Sidebar -->
+        <aside class="w-96 bg-surface border-r border-border overflow-y-auto p-6 flex-shrink-0 z-40">
+            <ul class="video-top-controls list-unstyled flex flex-col gap-6">
+                <li class="log-view-panel">
+                    <h4>View</h4>
+                    <div class="dropdown view-buttons">
+                        <button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown"
+                            id="view-menu">
+                            View
+                            <span class="caret"></span>
+                        </button>
+                        <ul class="dropdown-menu" role="menu" aria-labelledby="view-menu">
+                            <li>
+                                <a href="#" class="open-header-dialog auto-hide-menu" data-toggle="tooltip"
+                                    title="View/hide header">
+                                    <span class="glyphicon glyphicon-info-sign"></span> Header
+                                    <span class="pull-right">H</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#" class="view-table auto-hide-menu" data-toggle="tooltip"
+                                    title="View/hide statistics display">
+                                    <span class="glyphicon glyphicon-list-alt"></span> Values Table
+                                    <span class="pull-right">T</span>
+                                </a>
+                            </li>
+                            <li class="divider"></li>
+                            <li class="dropdown-header">Overlay</li>
+                            <li>
+                                <a href="#" id="auto-hide-menu" class="view-video auto-hide-menu" data-toggle="tooltip"
+                                    title="View/hide video display">
+                                    <span class="glyphicon glyphicon-film"></span> Video
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#" id="auto-hide-menu" class="view-craft auto-hide-menu" data-toggle="tooltip"
+                                    title="View/hide craft display">
+                                    <span class="glyphicon glyphicon-plane"></span> Craft
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#" id="auto-hide-menu" class="view-sticks auto-hide-menu" data-toggle="tooltip"
+                                    title="View/hide stick display">
+                                    <span class="glyphicon glyphicon-pawn"></span> Sticks
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#" id="auto-hide-menu" class="view-analyser auto-hide-menu"
+                                    data-toggle="tooltip" title="View/hide analyser display">
+                                    <span class="glyphicon glyphicon-equalizer"></span> Analyser
+                                    <span class="pull-right">A</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#" id="auto-hide-menu" class="view-map auto-hide-menu" data-toggle="tooltip"
+                                    title="View/hide map">
+                                    <span class="glyphicon glyphicon-map-marker"></span> Map
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="btn-group view-buttons-expanded" role="group">
+                        <button type="button" class="btn btn-default view-config" data-toggle="tooltip"
+                            title="View graph">
+                            <span class="glyphicon glyphicon-home"></span>
+                        </button>
+                        <button type="button" class="btn btn-default open-header-dialog" data-toggle="tooltip"
+                            title="View log header">
+                            <span class="glyphicon glyphicon-info-sign"></span>
+                        </button>
+                        <button type="button" class="btn btn-default view-table" data-toggle="tooltip"
+                            title="View table">
+                            <span class="glyphicon glyphicon-list-alt"></span>
+                        </button>
+                    </div>
+                </li>
+                <li class="log-overlay-panel view-buttons-expanded">
+                    <h4>Overlay</h4>
+                    <div>
+                        <div class="btn-group" role="group">
+                            <button type="button" class="btn btn-default view-video" data-toggle="tooltip"
                                 title="View/hide video display">
-                                <span class="glyphicon glyphicon-film"></span> Video
-                            </a>
-                        </li>
-                        <li>
-                            <a href="#" id="auto-hide-menu" class="view-craft auto-hide-menu" data-toggle="tooltip"
+                                <span class="glyphicon glyphicon-film"></span>
+                            </button>
+                            <button type="button" class="btn btn-default view-craft" data-toggle="tooltip"
                                 title="View/hide craft display">
-                                <span class="glyphicon glyphicon-plane"></span> Craft
-                            </a>
-                        </li>
-                        <li>
-                            <a href="#" id="auto-hide-menu" class="view-sticks auto-hide-menu" data-toggle="tooltip"
+                                <span class="glyphicon glyphicon-plane"></span>
+                            </button>
+                            <button type="button" class="btn btn-default view-sticks" data-toggle="tooltip"
                                 title="View/hide stick display">
-                                <span class="glyphicon glyphicon-pawn"></span> Sticks
-                            </a>
-                        </li>
-                        <li>
-                            <a href="#" id="auto-hide-menu" class="view-analyser auto-hide-menu" data-toggle="tooltip"
+                                <span class="glyphicon glyphicon-pawn"></span>
+                            </button>
+                            <button type="button" class="btn btn-default view-analyser-sticks" style="display:none"
+                                data-toggle="tooltip" title="View/hide stick analyser">
+                                <span class="glyphicon glyphicon-screenshot"></span>
+                            </button>
+                            <button type="button" class="btn btn-default view-analyser" data-toggle="tooltip"
                                 title="View/hide analyser display">
-                                <span class="glyphicon glyphicon-equalizer"></span> Analyser
-                                <span class="pull-right">A</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="#" id="auto-hide-menu" class="view-map auto-hide-menu" data-toggle="tooltip"
+                                <span class="glyphicon glyphicon-equalizer"></span>
+                            </button>
+                            <button type="button" class="btn btn-default view-map" data-toggle="tooltip"
                                 title="View/hide map">
-                                <span class="glyphicon glyphicon-map-marker"></span> Map
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-                <div class="btn-group view-buttons-expanded" role="group">
-                    <button type="button" class="btn btn-default view-config" data-toggle="tooltip" title="View graph">
-                        <span class="glyphicon glyphicon-home"></span>
-                    </button>
-                    <button type="button" class="btn btn-default open-header-dialog" data-toggle="tooltip"
-                        title="View log header">
-                        <span class="glyphicon glyphicon-info-sign"></span>
-                    </button>
-                    <button type="button" class="btn btn-default view-table" data-toggle="tooltip" title="View table">
-                        <span class="glyphicon glyphicon-list-alt"></span>
-                    </button>
-                </div>
-            </li>
-            <li class="log-overlay-panel view-buttons-expanded">
-                <h4>Overlay</h4>
-                <div>
-                    <div class="btn-group" role="group">
-                        <button type="button" class="btn btn-default view-video" data-toggle="tooltip"
-                            title="View/hide video display">
-                            <span class="glyphicon glyphicon-film"></span>
-                        </button>
-                        <button type="button" class="btn btn-default view-craft" data-toggle="tooltip"
-                            title="View/hide craft display">
-                            <span class="glyphicon glyphicon-plane"></span>
-                        </button>
-                        <button type="button" class="btn btn-default view-sticks" data-toggle="tooltip"
-                            title="View/hide stick display">
-                            <span class="glyphicon glyphicon-pawn"></span>
-                        </button>
-                        <button type="button" class="btn btn-default view-analyser-sticks" style="display:none"
-                            data-toggle="tooltip" title="View/hide stick analyser">
-                            <span class="glyphicon glyphicon-screenshot"></span>
-                        </button>
-                        <button type="button" class="btn btn-default view-analyser" data-toggle="tooltip"
-                            title="View/hide analyser display">
-                            <span class="glyphicon glyphicon-equalizer"></span>
-                        </button>
-                        <button type="button" class="btn btn-default view-map" data-toggle="tooltip"
-                            title="View/hide map">
-                            <span class="glyphicon glyphicon-map-marker"></span>
-                        </button>
+                                <span class="glyphicon glyphicon-map-marker"></span>
+                            </button>
+                        </div>
                     </div>
-                </div>
-            </li>
-            <li class="log-playback-panel">
-                <h4>Playback</h4>
-                <div>
-                    <div class="btn-group" role="group">
-                        <button type="button" class="btn btn-default video-jump-start" data-toggle="tooltip"
-                            title="Jump to start of video">
-                            <span class="glyphicon glyphicon-fast-backward"></span>
-                            <span class="glyphicon-text-alike">VID</span>
-                        </button>
-                        <button type="button" class="btn btn-default log-jump-start" data-toggle="tooltip"
-                            title="Jump to start of log">
-                            <span class="glyphicon glyphicon-fast-backward"></span>
-                        </button>
-                        <button type="button" class="btn btn-default log-jump-back" data-toggle="tooltip"
-                            title="Jump back">
-                            <span class="glyphicon glyphicon-step-backward"></span>
-                        </button>
-                        <button type="button" class="btn btn-default log-play-pause" data-toggle="tooltip"
-                            title="Play/Pause log/video">
-                            <span class="glyphicon glyphicon-play"></span>
-                        </button>
-                        <button type="button" class="btn btn-default log-jump-forward" data-toggle="tooltip"
-                            title="Jump forward">
-                            <span class="glyphicon glyphicon-step-forward"></span>
-                        </button>
-                        <button type="button" class="btn btn-default log-jump-end" data-toggle="tooltip"
-                            title="Jump to end of log">
-                            <span class="glyphicon glyphicon-fast-forward"></span>
-                        </button>
-                        <button type="button" class="btn btn-default video-jump-end" data-toggle="tooltip"
-                            title="Jump to end of video">
-                            <span class="glyphicon-text-alike">VID</span>
-                            <span class="glyphicon glyphicon-fast-forward"></span>
-                        </button>
+                </li>
+                <li class="log-playback-panel">
+                    <h4>Playback</h4>
+                    <div>
+                        <div class="btn-group" role="group">
+                            <button type="button" class="btn btn-default video-jump-start" data-toggle="tooltip"
+                                title="Jump to start of video">
+                                <span class="glyphicon glyphicon-fast-backward"></span>
+                                <span class="glyphicon-text-alike">VID</span>
+                            </button>
+                            <button type="button" class="btn btn-default log-jump-start" data-toggle="tooltip"
+                                title="Jump to start of log">
+                                <span class="glyphicon glyphicon-fast-backward"></span>
+                            </button>
+                            <button type="button" class="btn btn-default log-jump-back" data-toggle="tooltip"
+                                title="Jump back">
+                                <span class="glyphicon glyphicon-step-backward"></span>
+                            </button>
+                            <button type="button" class="btn btn-default log-play-pause" data-toggle="tooltip"
+                                title="Play/Pause log/video">
+                                <span class="glyphicon glyphicon-play"></span>
+                            </button>
+                            <button type="button" class="btn btn-default log-jump-forward" data-toggle="tooltip"
+                                title="Jump forward">
+                                <span class="glyphicon glyphicon-step-forward"></span>
+                            </button>
+                            <button type="button" class="btn btn-default log-jump-end" data-toggle="tooltip"
+                                title="Jump to end of log">
+                                <span class="glyphicon glyphicon-fast-forward"></span>
+                            </button>
+                            <button type="button" class="btn btn-default video-jump-end" data-toggle="tooltip"
+                                title="Jump to end of video">
+                                <span class="glyphicon-text-alike">VID</span>
+                                <span class="glyphicon glyphicon-fast-forward"></span>
+                            </button>
+                        </div>
                     </div>
-                </div>
-            </li>
-            <li class="log-playback-rate-panel">
-                <h4>Speed</h4>
-                <div class="form-inline">
-                    <div class="form-group">
-                        <div class="btn-group playback-rate">
-                            <div class="dropdown">
-                                <button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown"
-                                    id="playback-rate">
-                                    Speed
-                                    <span class="caret"></span>
-                                </button>
-                                <ul class="dropdown-menu pull-right" role="menu" aria-labelledby="playback-rate">
-                                    <li>
-                                        <div class="pull-right">
-                                            <div class="panel-body">
-                                                <div class="playback-rate-control btn-group btn-group-vertical"></div>
+                </li>
+                <li class="log-playback-rate-panel">
+                    <h4>Speed</h4>
+                    <div class="form-inline">
+                        <div class="form-group">
+                            <div class="btn-group playback-rate">
+                                <div class="dropdown">
+                                    <button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown"
+                                        id="playback-rate">
+                                        Speed
+                                        <span class="caret"></span>
+                                    </button>
+                                    <ul class="dropdown-menu pull-right" role="menu" aria-labelledby="playback-rate">
+                                        <li>
+                                            <div class="pull-right">
+                                                <div class="panel-body">
+                                                    <div class="playback-rate-control btn-group btn-group-vertical">
+                                                    </div>
+                                                </div>
                                             </div>
-                                        </div>
-                                    </li>
-                                </ul>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="playback-rate-expanded">
+                                <div class="playback-rate-control btn-group btn-group-vertical" data-toggle="tooltip"
+                                    title="Directly set the playback speed"></div>
                             </div>
                         </div>
-                        <div class="playback-rate-expanded">
-                            <div class="playback-rate-control btn-group btn-group-vertical" data-toggle="tooltip"
-                                title="Directly set the playback speed"></div>
-                        </div>
                     </div>
-                </div>
-            </li>
-            <li class="log-chart-zoom-panel">
-                <h4>Zoom</h4>
-                <div class="form-inline">
-                    <div class="form-group">
-                        <div class="btn-group zoom-menu">
-                            <div class="dropdown">
-                                <button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown"
-                                    id="zoom-menu">
-                                    Zoom
-                                    <span class="caret"></span>
-                                </button>
-                                <ul class="dropdown-menu pull-right" role="menu" aria-labelledby="zoom-menu">
-                                    <li>
-                                        <div class="pull-right">
-                                            <div class="panel-body">
-                                                <div class="graph-zoom-control btn-group btn-group-vertical"></div>
+                </li>
+                <li class="log-chart-zoom-panel">
+                    <h4>Zoom</h4>
+                    <div class="form-inline">
+                        <div class="form-group">
+                            <div class="btn-group zoom-menu">
+                                <div class="dropdown">
+                                    <button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown"
+                                        id="zoom-menu">
+                                        Zoom
+                                        <span class="caret"></span>
+                                    </button>
+                                    <ul class="dropdown-menu pull-right" role="menu" aria-labelledby="zoom-menu">
+                                        <li>
+                                            <div class="pull-right">
+                                                <div class="panel-body">
+                                                    <div class="graph-zoom-control btn-group btn-group-vertical"></div>
+                                                </div>
                                             </div>
-                                        </div>
-                                    </li>
-                                </ul>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="graph-zoom-expanded">
+                                <div class="graph-zoom-control btn-group btn-group-vertical" data-toggle="tooltip"
+                                    title="Directly set the zoom level"></div>
                             </div>
                         </div>
-                        <div class="graph-zoom-expanded">
-                            <div class="graph-zoom-control btn-group btn-group-vertical" data-toggle="tooltip"
-                                title="Directly set the zoom level"></div>
+                    </div>
+                </li>
+                <li class="log-chart-time-panel small-screen">
+                    <h4>Time</h4>
+                    <div class="form-inline">
+                        <div class="form-group">
+                            <input type="text" class="form-control graph-time" value="1.0" size="8"
+                                data-toggle="tooltip" title="Enter a time to jump to">
                         </div>
                     </div>
-                </div>
-            </li>
-            <li class="log-chart-time-panel small-screen">
-                <h4>Time</h4>
-                <div class="form-inline">
-                    <div class="form-group">
-                        <input type="text" class="form-control graph-time" value="1.0" size="8" data-toggle="tooltip"
-                            title="Enter a time to jump to">
-                    </div>
-                </div>
-            </li>
-            <li class="log-sync-panel">
-                <h4>Log sync</h4>
-                <div class="form-inline">
-                    <div class="form-group">
-                        <div class="btn-group sync-menu">
-                            <div class="dropdown">
-                                <button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown"
-                                    id="sync-menu">
-                                    Sync
-                                    <span class="caret"></span>
-                                </button>
-                                <ul class="dropdown-menu pull-right" role="menu" aria-labelledby="sync-menu">
-                                    <li>
-                                        <div class="pull-right">
-                                            <div class="panel-body">
+                </li>
+                <li class="log-sync-panel">
+                    <h4>Log sync</h4>
+                    <div class="form-inline">
+                        <div class="form-group">
+                            <div class="btn-group sync-menu">
+                                <div class="dropdown">
+                                    <button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown"
+                                        id="sync-menu">
+                                        Sync
+                                        <span class="caret"></span>
+                                    </button>
+                                    <ul class="dropdown-menu pull-right" role="menu" aria-labelledby="sync-menu">
+                                        <li>
+                                            <div class="pull-right">
+                                                <div class="panel-body">
+                                                    Sync
+                                                    <button type="button" class="btn btn-default log-sync-back"
+                                                        data-toggle="tooltip" title="Move log earlier">
+                                                        <span class="glyphicon glyphicon-step-backward"></span>
+                                                    </button>
+                                                    <input type="text" class="form-control video-offset" value="+0.0"
+                                                        size="7" data-toggle="tooltip" title="Enter a time offset">
+                                                    <button type="button" class="btn btn-default log-sync-forward"
+                                                        data-toggle="tooltip" title="Move log later">
+                                                        <span class="glyphicon glyphicon-step-forward"></span>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <a href="#" class="log-sync-here auto-hide-menu" data-toggle="tooltip"
+                                                title="Set the log start to this video frame">
+                                                <span class="glyphicon glyphicon-object-align-left"></span> Start Log
+                                                Here
+                                            </a>
+                                        </li>
+                                        <li class="has-marker">
+                                            <a href="#" class="log-smart-sync auto-hide-menu" data-toggle="tooltip"
+                                                title="Set the marked position to here...">
+                                                <span class="glyphicon glyphicon-object-align-vertical"></span> Smart
                                                 Sync
-                                                <button type="button" class="btn btn-default log-sync-back"
-                                                    data-toggle="tooltip" title="Move log earlier">
-                                                    <span class="glyphicon glyphicon-step-backward"></span>
-                                                </button>
-                                                <input type="text" class="form-control video-offset" value="+0.0"
-                                                    size="7" data-toggle="tooltip" title="Enter a time offset">
-                                                <button type="button" class="btn btn-default log-sync-forward"
-                                                    data-toggle="tooltip" title="Move log later">
-                                                    <span class="glyphicon glyphicon-step-forward"></span>
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </li>
-                                    <li>
-                                        <a href="#" class="log-sync-here auto-hide-menu" data-toggle="tooltip"
-                                            title="Set the log start to this video frame">
-                                            <span class="glyphicon glyphicon-object-align-left"></span> Start Log Here
-                                        </a>
-                                    </li>
-                                    <li class="has-marker">
-                                        <a href="#" class="log-smart-sync auto-hide-menu" data-toggle="tooltip"
-                                            title="Set the marked position to here...">
-                                            <span class="glyphicon glyphicon-object-align-vertical"></span> Smart Sync
-                                            <span class="pull-right">&#x2325;M</span>
-                                        </a>
-                                    </li>
-                                </ul>
+                                                <span class="pull-right">&#x2325;M</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="log-sync-expanded">
+                                <div class="btn-group" role="group">
+                                    <button type="button" class="btn btn-default log-sync-back" data-toggle="tooltip"
+                                        title="Move log earlier">
+                                        <span class="glyphicon glyphicon-step-backward"></span>
+                                    </button>
+                                    <button type="button" class="btn btn-default log-sync-here" data-toggle="tooltip"
+                                        title="Start log here">
+                                        <span class="glyphicon glyphicon-object-align-left"></span>
+                                    </button>
+                                    <button type="button" class="btn btn-default log-sync-forward" data-toggle="tooltip"
+                                        title="Move log later">
+                                        <span class="glyphicon glyphicon-step-forward"></span>
+                                    </button>
+                                </div>
+                                <input type="text" class="form-control video-offset" value="+0.0" size="7"
+                                    data-toggle="tooltip" title="Enter a time offset">
                             </div>
                         </div>
-                        <div class="log-sync-expanded">
-                            <div class="btn-group" role="group">
-                                <button type="button" class="btn btn-default log-sync-back" data-toggle="tooltip"
-                                    title="Move log earlier">
-                                    <span class="glyphicon glyphicon-step-backward"></span>
-                                </button>
-                                <button type="button" class="btn btn-default log-sync-here" data-toggle="tooltip"
-                                    title="Start log here">
-                                    <span class="glyphicon glyphicon-object-align-left"></span>
-                                </button>
-                                <button type="button" class="btn btn-default log-sync-forward" data-toggle="tooltip"
-                                    title="Move log later">
-                                    <span class="glyphicon glyphicon-step-forward"></span>
-                                </button>
-                            </div>
-                            <input type="text" class="form-control video-offset" value="+0.0" size="7"
-                                data-toggle="tooltip" title="Enter a time offset">
+                    </div>
+                </li>
+                <li class="log-workspace-panel">
+                    <h4>Workspace</h4>
+                    <div class="log-workspace-selection"></div>
+                    <div class="flexDiv">
+                        <div class="selectWrapper">
+                            <div class="dropdown-content" id="default_workspaces_menu"></div>
                         </div>
                     </div>
-                </div>
-            </li>
-            <li class="log-workspace-panel">
-                <h4>Workspace</h4>
-                <div class="log-workspace-selection"></div>
-                <div class="flexDiv">
-                    <div class="selectWrapper">
-                        <div class="dropdown-content" id="default_workspaces_menu"></div>
+                </li>
+            </ul>
+        </aside>
+        <main class="flex-1 relative bg-black w-full h-full">
+            <div class="container-fluid main-pane h-full w-full !p-0 !m-0">
+                <div id="screenshot-frame" class="graph-row">
+                    <div class="log-graph">
+                        <video></video>
+                        <canvas width="200" height="100" id="graphCanvas"></canvas>
+                        <canvas width="0" height="0" id="craftCanvas"></canvas>
+                        <div id="analyser" class="analyser">
+                            <canvas width="0" height="0" id="analyserCanvas"></canvas>
+
+                            <span id="spectrumToolbar">
+                                <div id="spectrumType" data-toggle="tooltip" title="Type of Spectrum">
+                                    <select id="spectrumTypeSelect">
+                                        <option value="0">Frequency</option>
+                                        <option value="1">Freq. vs Throttle</option>
+                                        <option value="2">Freq. vs RPM</option>
+                                        <option value="3">Power Spectral Density</option>
+                                        <option value="4">PSD vs Throttle</option>
+                                        <option value="5">PSD vs RPM</option>
+                                        <option value="6">Error vs Setpoint</option>
+                                    </select>
+                                </div>
+
+                                <div id="overdrawSpectrumType" data-toggle="tooltip" title="Show Filters">
+                                    <select id="overdrawSpectrumTypeSelect">
+                                        <option value="0">Show all filters</option>
+                                        <option value="1">Show only Gyro filters</option>
+                                        <option value="2">Show only D-Term filters</option>
+                                        <option value="3">Show only Yaw filters</option>
+                                        <option value="4">Hide all filters</option>
+                                        <option value="5">Auto</option>
+                                    </select>
+                                </div>
+
+                                <div id="spectrumComparison" data-toggle="tooltip" title="Spectrum comparison">
+                                    <button id="btn-spectrum-export" type="button"
+                                        title="Export spectrum to CSV">Exp</button>
+                                    <button type="button"
+                                        onclick="document.getElementById('btn-spectrum-import').click()"
+                                        title="Import spectrum from CSV">Imp</button>
+                                    <input type="file" id="btn-spectrum-import" accept=".csv" style="display:none"
+                                        multiple />
+                                    <button type="button" id="btn-spectrum-clear"
+                                        title="Clear imported spectrums">Clr</button>
+                                </div>
+
+                                <div id="analyserResize" class="btn-nobg view-analyser-fullscreen" data-toggle="tooltip"
+                                    title="Zoom Analyser Window">
+                                    <span class="glyphicon glyphicon-resize-full"></span>
+                                    <span class="glyphicon glyphicon-resize-small"></span>
+                                </div>
+                            </span>
+
+                            <input id="analyserZoomX" class="onlyFullScreen" type="range" name="analyserZoomX"
+                                value="100" min="100" max="500" step="10" title="" list="analyserZoomXTicks" />
+                            <input id="analyserZoomY" class="onlyFullScreen" type="range" name="analyserZoomY"
+                                value="100" min="10" max="1000" step="10" list="analyserZoomYTicks" />
+                            <input id="analyserSegmentLengthPowerAt2" class="onlyFullScreen" type="number"
+                                name="analyserSegmentLengthPowerAt2" value="9" min="6" max="20" step="1" />
+                            <label id="analyserSegmentLengthPowerAt2Label" name="analyserSegmentLengthPowerAt2Label"
+                                class="onlyFullScreen">
+                                Segment&nbsp;length&nbsp;<br>power&nbsp;at&nbsp;2:
+                            </label>
+                            <input id="analyserLowLevelPSD" class="onlyFullScreen" type="number"
+                                name="analyserLowLevelPSD" value="-40" min="-40" max="10" step="5" />
+                            <label id="analyserLowLevelPSDLabel" name="analyserLowLevelPSDLabel" class="onlyFullScreen">
+                                Limit&nbsp;dBm
+                            </label>
+                            <input id="analyserMaxPSD" class="onlyFullScreen" type="number" name="analyserMaxPSD"
+                                value="10" min="-35" max="100" step="5" />
+                            <label id="analyserMaxPSDLabel" name="analyserMaxPSDLabel" class="onlyFullScreen">
+                                Max&nbsp;dBm
+                            </label>
+                            <input id="analyserMinPSD" class="onlyFullScreen" type="number" name="analyserMinPSD"
+                                value="-40" min="-100" max="5" step="5" />
+                            <label id="analyserMinPSDLabel" name="analyserMinPSDLabel" class="onlyFullScreen">
+                                Min&nbsp;dBm
+                            </label>
+
+
+
+                            <datalist id="analyserZoomXTicks">
+                                <option>100</option>
+                                <option>200</option>
+                                <option>300</option>
+                                <option>400</option>
+                                <option>500</option>
+                            </datalist>
+                            <datalist id="analyserZoomYTicks">
+                                <option>100</option>
+                            </datalist>
+                        </div>
+                        <div id="mapContainer" class="map-container"></div>
+                        <canvas width="0" height="0" id="stickCanvas"></canvas>
+                        <span class="log-open-legend-dialog glyphicon glyphicon-cog" data-toggle="tooltip"
+                            title="Show the legend"></span>
                     </div>
+                    <div class="log-graph-config">
+                        <h2 id="legend_title">Legend
+                            <span class="log-close-legend-dialog glyphicon glyphicon-remove" data-toggle="tooltip"
+                                title="Hide the legend"></span>
+                        </h2>
+                        <div class="log-index"></div>
+                        <div class="log-graph-legend">
+                        </div>
+
+                        <div class="btn-group override-button-group" role="group">
+                            <button type="button" class="btn btn-nobg btn-svg-icon toggle-expo" data-toggle="tooltip"
+                                title="Expo On/Off">
+                                <svg width="24" height="24" viewBox="0 0 8.467 8.467">
+                                    <path fill="none" stroke="#FFF" stroke-linecap="round" stroke-width=".5"
+                                        d="M0 4.233s2.117 5.292 4.233 0c2.117-5.291 4.234 0 4.234 0" />
+                                    <path fill="#FFF"
+                                        d="M4.233 0L3.175 1.058h2.117L4.233 0zm0 1.058L3.175 2.117h.794V6.35h-.794l1.058 1.058L5.292 6.35h-.794V2.117h.794L4.233 1.058zm0 6.35H3.175l1.058 1.059 1.059-1.059H4.233z" />
+                                </svg>
+                            </button>
+                            <button type="button" class="btn btn-nobg btn-svg-icon toggle-smoothing"
+                                data-toggle="tooltip" title="Smoothing On/Off">
+                                <svg width="24" height="24" viewBox="0 0 8.467 8.467">
+                                    <path fill="none" stroke="#FFF" stroke-linecap="round" stroke-width=".5"
+                                        d="M0 4.233s2.117 5.292 4.233 0c2.117-5.291 4.234 0 4.234 0"></path>
+                                    <path fill="none" stroke="#FFF" stroke-linecap="round" stroke-linejoin="round"
+                                        stroke-width=".265"
+                                        d="M0 4.233l1.058 3.97 1.059-2.911 1.058 2.91 1.058-7.144 1.059 4.234L6.35.265l1.058 3.968h1.059">
+                                    </path>
+                                </svg>
+                            </button>
+                            <button type="button" class="btn btn-nobg btn-svg-icon toggle-grid" data-toggle="tooltip"
+                                title="Grid On/Off">
+                                <svg width="24" height="24" viewBox="0 0 8.467 8.467">
+                                    <path fill="none" stroke="#FFF" stroke-linecap="round" stroke-width=".5"
+                                        d="M0 4.233s2.117 5.292 4.233 0c2.117-5.291 4.234 0 4.234 0" />
+                                    <g fill="none" stroke="#FFF" stroke-width=".198">
+                                        <path d="M0 3.175h8.467M0 7.408h8.467M0 5.292h8.467M0 1.058h8.467"
+                                            opacity=".75" />
+                                    </g>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <button type="button" class="btn btn-default btn-block open-graph-configuration-dialog"
+                            data-toggle="tooltip" title="Setup chart pens">Graph setup</button>
+                    </div>
+                    <div class="mouseNotification"></div>
                 </div>
-            </li>
-        </ul>
-        <div id="screenshot-frame" class="graph-row">
-            <div class="log-graph">
-                <video></video>
-                <canvas width="200" height="100" id="graphCanvas"></canvas>
-                <canvas width="0" height="0" id="craftCanvas"></canvas>
-                <div id="analyser" class="analyser">
-                    <canvas width="0" height="0" id="analyserCanvas"></canvas>
+                <div class="log-field-values" id="log-field-values">
+                    <a href="#log-field-values">
+                        <h4>Field values</h4>
+                    </a>
+                    <table class="table table-condensed">
+                        <thead>
+                            <tr>
+                                <th>&nbsp;</th>
+                                <th>Raw value</th>
+                                <th>Decoded</th>
+                                <th>&nbsp;</th>
+                                <th>Raw value</th>
+                                <th>Decoded</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <!-- auto filled by updateValues function -->
+                            </tr>
+                        </tbody>
+                    </table>
 
-                    <span id="spectrumToolbar">
-                        <div id="spectrumType" data-toggle="tooltip" title="Type of Spectrum">
-                            <select id="spectrumTypeSelect">
-                                <option value="0">Frequency</option>
-                                <option value="1">Freq. vs Throttle</option>
-                                <option value="2">Freq. vs RPM</option>
-                                <option value="3">Power Spectral Density</option>
-                                <option value="4">PSD vs Throttle</option>
-                                <option value="5">PSD vs RPM</option>
-                                <option value="6">Error vs Setpoint</option>
-                            </select>
-                        </div>
-
-                        <div id="overdrawSpectrumType" data-toggle="tooltip" title="Show Filters">
-                            <select id="overdrawSpectrumTypeSelect">
-                                <option value="0">Show all filters</option>
-                                <option value="1">Show only Gyro filters</option>
-                                <option value="2">Show only D-Term filters</option>
-                                <option value="3">Show only Yaw filters</option>
-                                <option value="4">Hide all filters</option>
-                                <option value="5">Auto</option>
-                            </select>
-                        </div>
-
-                        <div id="spectrumComparison" data-toggle="tooltip" title="Spectrum comparison">
-                            <button id="btn-spectrum-export" type="button" title="Export spectrum to CSV">Exp</button>
-                            <button type="button" onclick="document.getElementById('btn-spectrum-import').click()"
-                                title="Import spectrum from CSV">Imp</button>
-                            <input type="file" id="btn-spectrum-import" accept=".csv" style="display:none" multiple />
-                            <button type="button" id="btn-spectrum-clear" title="Clear imported spectrums">Clr</button>
-                        </div>
-
-                        <div id="analyserResize" class="btn-nobg view-analyser-fullscreen" data-toggle="tooltip"
-                            title="Zoom Analyser Window">
-                            <span class="glyphicon glyphicon-resize-full"></span>
-                            <span class="glyphicon glyphicon-resize-small"></span>
-                        </div>
-                    </span>
-
-                    <input id="analyserZoomX" class="onlyFullScreen" type="range" name="analyserZoomX" value="100"
-                        min="100" max="500" step="10" title="" list="analyserZoomXTicks" />
-                    <input id="analyserZoomY" class="onlyFullScreen" type="range" name="analyserZoomY" value="100"
-                        min="10" max="1000" step="10" list="analyserZoomYTicks" />
-                    <input id="analyserSegmentLengthPowerAt2" class="onlyFullScreen" type="number"
-                        name="analyserSegmentLengthPowerAt2" value="9" min="6" max="20" step="1" />
-                    <label id="analyserSegmentLengthPowerAt2Label" name="analyserSegmentLengthPowerAt2Label"
-                        class="onlyFullScreen">
-                        Segment&nbsp;length&nbsp;<br>power&nbsp;at&nbsp;2:
-                    </label>
-                    <input id="analyserLowLevelPSD" class="onlyFullScreen" type="number" name="analyserLowLevelPSD"
-                        value="-40" min="-40" max="10" step="5" />
-                    <label id="analyserLowLevelPSDLabel" name="analyserLowLevelPSDLabel" class="onlyFullScreen">
-                        Limit&nbsp;dBm
-                    </label>
-                    <input id="analyserMaxPSD" class="onlyFullScreen" type="number" name="analyserMaxPSD" value="10"
-                        min="-35" max="100" step="5" />
-                    <label id="analyserMaxPSDLabel" name="analyserMaxPSDLabel" class="onlyFullScreen">
-                        Max&nbsp;dBm
-                    </label>
-                    <input id="analyserMinPSD" class="onlyFullScreen" type="number" name="analyserMinPSD" value="-40"
-                        min="-100" max="5" step="5" />
-                    <label id="analyserMinPSDLabel" name="analyserMinPSDLabel" class="onlyFullScreen">
-                        Min&nbsp;dBm
-                    </label>
-
-
-
-                    <datalist id="analyserZoomXTicks">
-                        <option>100</option>
-                        <option>200</option>
-                        <option>300</option>
-                        <option>400</option>
-                        <option>500</option>
-                    </datalist>
-                    <datalist id="analyserZoomYTicks">
-                        <option>100</option>
-                    </datalist>
+                    <a href="#log-field-values">
+                        <h4>Statistics</h4>
+                    </a>
+                    <table id="stats-table" class="table table-condensed">
+                        <caption>Min/max values from this log</caption>
+                        <thead>
+                            <tr>
+                                <th>&nbsp;</th>
+                                <th>Min</th>
+                                <th>Max</th>
+                                <th>Mean</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <!-- auto filled by updateValues function -->
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
-                <div id="mapContainer" class="map-container"></div>
-                <canvas width="0" height="0" id="stickCanvas"></canvas>
-                <span class="log-open-legend-dialog glyphicon glyphicon-cog" data-toggle="tooltip"
-                    title="Show the legend"></span>
+                <div class="configuration-file" id="configuration-file">
+                    <!-- auto filled by configuration function -->
+                </div>
+            </div> <!-- Close main-pane -->
+
+            <!-- Log Scroll bar -->
+            <div id="log-seek-bar" class="log-seek-bar absolute bottom-4 left-4 right-4 z-50">
+                <canvas width="200" height="100"></canvas>
+                <span id="seekbarToolbar" class="non-shift">
+                    <div id="seekbarType" class="seekBar-selection" data-toggle="tooltip" title="Value to plot">
+                    </div>
+                </span>
             </div>
-            <div class="log-graph-config">
-                <h2 id="legend_title">Legend
-                    <span class="log-close-legend-dialog glyphicon glyphicon-remove" data-toggle="tooltip"
-                        title="Hide the legend"></span>
-                </h2>
-                <div class="log-index"></div>
-                <div class="log-graph-legend">
-                </div>
-
-                <div class="btn-group override-button-group" role="group">
-                    <button type="button" class="btn btn-nobg btn-svg-icon toggle-expo" data-toggle="tooltip"
-                        title="Expo On/Off">
-                        <svg width="24" height="24" viewBox="0 0 8.467 8.467">
-                            <path fill="none" stroke="#FFF" stroke-linecap="round" stroke-width=".5"
-                                d="M0 4.233s2.117 5.292 4.233 0c2.117-5.291 4.234 0 4.234 0" />
-                            <path fill="#FFF"
-                                d="M4.233 0L3.175 1.058h2.117L4.233 0zm0 1.058L3.175 2.117h.794V6.35h-.794l1.058 1.058L5.292 6.35h-.794V2.117h.794L4.233 1.058zm0 6.35H3.175l1.058 1.059 1.059-1.059H4.233z" />
-                        </svg>
-                    </button>
-                    <button type="button" class="btn btn-nobg btn-svg-icon toggle-smoothing" data-toggle="tooltip"
-                        title="Smoothing On/Off">
-                        <svg width="24" height="24" viewBox="0 0 8.467 8.467">
-                            <path fill="none" stroke="#FFF" stroke-linecap="round" stroke-width=".5"
-                                d="M0 4.233s2.117 5.292 4.233 0c2.117-5.291 4.234 0 4.234 0"></path>
-                            <path fill="none" stroke="#FFF" stroke-linecap="round" stroke-linejoin="round"
-                                stroke-width=".265"
-                                d="M0 4.233l1.058 3.97 1.059-2.911 1.058 2.91 1.058-7.144 1.059 4.234L6.35.265l1.058 3.968h1.059">
-                            </path>
-                        </svg>
-                    </button>
-                    <button type="button" class="btn btn-nobg btn-svg-icon toggle-grid" data-toggle="tooltip"
-                        title="Grid On/Off">
-                        <svg width="24" height="24" viewBox="0 0 8.467 8.467">
-                            <path fill="none" stroke="#FFF" stroke-linecap="round" stroke-width=".5"
-                                d="M0 4.233s2.117 5.292 4.233 0c2.117-5.291 4.234 0 4.234 0" />
-                            <g fill="none" stroke="#FFF" stroke-width=".198">
-                                <path d="M0 3.175h8.467M0 7.408h8.467M0 5.292h8.467M0 1.058h8.467" opacity=".75" />
-                            </g>
-                        </svg>
-                    </button>
-                </div>
-
-                <button type="button" class="btn btn-default btn-block open-graph-configuration-dialog"
-                    data-toggle="tooltip" title="Setup chart pens">Graph setup</button>
-            </div>
-            <div class="mouseNotification"></div>
-        </div>
-        <div class="log-field-values" id="log-field-values">
-            <a href="#log-field-values">
-                <h4>Field values</h4>
-            </a>
-            <table class="table table-condensed">
-                <thead>
-                    <tr>
-                        <th>&nbsp;</th>
-                        <th>Raw value</th>
-                        <th>Decoded</th>
-                        <th>&nbsp;</th>
-                        <th>Raw value</th>
-                        <th>Decoded</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <!-- auto filled by updateValues function -->
-                    </tr>
-                </tbody>
-            </table>
-
-            <a href="#log-field-values">
-                <h4>Statistics</h4>
-            </a>
-            <table id="stats-table" class="table table-condensed">
-                <caption>Min/max values from this log</caption>
-                <thead>
-                    <tr>
-                        <th>&nbsp;</th>
-                        <th>Min</th>
-                        <th>Max</th>
-                        <th>Mean</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <!-- auto filled by updateValues function -->
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-        <div class="configuration-file" id="configuration-file">
-            <!-- auto filled by configuration function -->
-        </div>
-    </div>
-    <!-- Log Scroll bar -->
-    <div id="log-seek-bar" class="log-seek-bar">
-        <canvas width="200" height="100"></canvas>
-        <span id="seekbarToolbar" class="non-shift">
-            <div id="seekbarType" class="seekBar-selection" data-toggle="tooltip" title="Value to plot">
-            </div>
-        </span>
+        </main>
     </div>
     <!-- Status Bar -->
     <div id="status-bar">
@@ -678,7 +720,8 @@
                     <button type="button" class="btn btn-default graph-configuration-dialog-cancel" data-dismiss="modal"
                         data-toggle="tooltip" title="Close without saving changes">Cancel</button>
                     <button type="button" class="btn btn-primary graph-configuration-dialog-save" data-dismiss="modal"
-                        data-toggle="tooltip" title="Close and save changes">Apply changes</button>
+                        data-toggle="tooltip" title="Close and save changes">Apply
+                        changes</button>
                 </div>
             </div>
         </div>
@@ -1561,7 +1604,8 @@
                                         <table class="parameter cf">
                                             <thead>
                                                 <tr>
-                                                    <th scope="row" colspan="6">Lowpass filters - cutoffs in hz</th>
+                                                    <th scope="row" colspan="6">Lowpass filters - cutoffs in hz
+                                                    </th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -1629,7 +1673,8 @@
                                         <table class="parameter cf">
                                             <thead>
                                                 <tr>
-                                                    <th scope="row" colspan="6">Fixed notch filters - cutoff in hz</th>
+                                                    <th scope="row" colspan="6">Fixed notch filters - cutoff in
+                                                        hz</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -1659,7 +1704,8 @@
                                                 <tr class="dyn_filter_required">
                                                     <thead>
                                                         <tr>
-                                                            <th scope="row" colspan="6">Dynamic notch filters</th>
+                                                            <th scope="row" colspan="6">Dynamic notch filters
+                                                            </th>
                                                         </tr>
                                                     </thead>
                                                     <td name='dynNotchCount'>
@@ -1687,7 +1733,8 @@
                                                 <tr class='dshot_bidir_required'>
                                                     <thead>
                                                         <tr>
-                                                            <th scope="row" colspan="6">RPM filters - frequency in Hz
+                                                            <th scope="row" colspan="6">RPM filters - frequency
+                                                                in Hz
                                                             </th>
                                                         </tr>
                                                     </thead>
@@ -1726,7 +1773,8 @@
                                         <table class="parameter cf">
                                             <thead>
                                                 <tr>
-                                                    <th scope="row" colspan="6">Lowpass filters - cutoffs in hz</th>
+                                                    <th scope="row" colspan="6">Lowpass filters - cutoffs in hz
+                                                    </th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -2279,7 +2327,8 @@
                     <button type="button" class="btn btn-default header-dialog-cancel" data-dismiss="modal"
                         data-toggle="tooltip" title="Close without saving changes">Close</button>
                     <button type="button" class="btn btn-primary header-dialog-save" style="display:none;"
-                        data-dismiss="modal" data-toggle="tooltip" title="Close and save changes">Save changes</button>
+                        data-dismiss="modal" data-toggle="tooltip" title="Close and save changes">Save
+                        changes</button>
                 </div>
             </div>
         </div>
@@ -2311,7 +2360,8 @@
                                             <div class="normal">and</div>
                                             <div class="key">End</div>
                                         </span>
-                                        <div class="description">Go to the start or end of the current log.</div>
+                                        <div class="description">Go to the start or end of the current log.
+                                        </div>
                                     </li>
                                     <li>
                                         <span class="keys">
@@ -2319,7 +2369,8 @@
                                             <div class="normal">and</div>
                                             <div class="key">&rarr;</div>
                                         </span>
-                                        <div class="description">Moves through log backwards and forwards by exactly
+                                        <div class="description">Moves through log backwards and forwards by
+                                            exactly
                                             100ms.</div>
                                     </li>
                                     <li>
@@ -2329,7 +2380,8 @@
                                             <div class="normal">and</div>
                                             <div class="key">&rarr;</div>
                                         </span>
-                                        <div class="description">Moves through log backwards and forwards by exactly one
+                                        <div class="description">Moves through log backwards and forwards by
+                                            exactly one
                                             frame. If a video is loaded,
                                             then scroll one video frame otherwise scroll one log frame.</div>
                                     </li>
@@ -2339,7 +2391,8 @@
                                             <div class="normal">and</div>
                                             <div class="key">PgDn</div>
                                         </span>
-                                        <div class="description">Moves through log backwards and forwards fast.</div>
+                                        <div class="description">Moves through log backwards and forwards fast.
+                                        </div>
                                     </li>
                                 </ul>
                                 <ul>
@@ -2384,14 +2437,16 @@
                                         <span class="keys">
                                             <div class="key">Z</div>
                                         </span>
-                                        <div class="description">Toggle QuickZoom. Quickly Zoom out to Max and back
+                                        <div class="description">Toggle QuickZoom. Quickly Zoom out to Max and
+                                            back
                                         </div>
                                     </li>
                                     <li>
                                         <span class="keys">
                                             <div class="key">S</div>
                                         </span>
-                                        <div class="description">Toggle QuickSmooth, Quickly override graph smoothing
+                                        <div class="description">Toggle QuickSmooth, Quickly override graph
+                                            smoothing
                                             and force all graph smoothing
                                             to zero.</div>
                                     </li>
@@ -2399,28 +2454,32 @@
                                         <span class="keys">
                                             <div class="key">X</div>
                                         </span>
-                                        <div class="description">Toggle QuickExpo, Quickly override graph expo and force
+                                        <div class="description">Toggle QuickExpo, Quickly override graph expo
+                                            and force
                                             all graph expo to linear.</div>
                                     </li>
                                     <li>
                                         <span class="keys">
                                             <div class="key">G</div>
                                         </span>
-                                        <div class="description">Toggle QuickGrid, Quickly override graph grid view's
+                                        <div class="description">Toggle QuickGrid, Quickly override graph grid
+                                            view's
                                             and force all grids to disappear.</div>
                                     </li>
                                     <li>
                                         <span class="keys">
                                             <div class="key">T</div>
                                         </span>
-                                        <div class="description">Toggle QuickTable, Quickly show the field values table.
+                                        <div class="description">Toggle QuickTable, Quickly show the field
+                                            values table.
                                         </div>
                                     </li>
                                     <li>
                                         <span class="keys">
                                             <div class="key">C</div>
                                         </span>
-                                        <div class="description">Toggle QuickConfig, Quickly show the configuration dump
+                                        <div class="description">Toggle QuickConfig, Quickly show the
+                                            configuration dump
                                             file (if loaded).</div>
                                     </li>
                                 </ul>
@@ -2457,9 +2516,11 @@
                                             <span class="keys">
                                                 <div class="key">M</div>
                                             </span>
-                                            <div class="description">Toggles a Marker on the log at the current time. As
+                                            <div class="description">Toggles a Marker on the log at the current
+                                                time. As
                                                 you scroll, time from marker
-                                                (offset) is displayed on the toolbar. (Useful for measuring times
+                                                (offset) is displayed on the toolbar. (Useful for measuring
+                                                times
                                                 between
                                                 events.)</div>
                                         </li>
@@ -2468,11 +2529,14 @@
                                                 <div class="key">Alt</div>
                                                 <div class="key">M</div>
                                             </span>
-                                            <div class="description">Smart Sync. With both a log AND a video loaded,
+                                            <div class="description">Smart Sync. With both a log AND a video
+                                                loaded,
                                                 Press 'M' to place a marker on
-                                                the log where an event occurs (such as the exact start of a roll). Then
+                                                the log where an event occurs (such as the exact start of a
+                                                roll). Then
                                                 scroll
-                                                backwards and forwards until your video shows the exaxt same start of
+                                                backwards and forwards until your video shows the exaxt same
+                                                start of
                                                 event.
                                                 Now press 'Alt M' to sync the log and video at this point.</div>
                                         </li>
@@ -2482,14 +2546,16 @@
                                             <span class="keys">
                                                 <div class="key">I</div>
                                             </span>
-                                            <div class="description">Mark the start of (IN) video export or analyser
+                                            <div class="description">Mark the start of (IN) video export or
+                                                analyser
                                                 start.</div>
                                         </li>
                                         <li>
                                             <span class="keys">
                                                 <div class="key">O</div>
                                             </span>
-                                            <div class="description">Mark the end of (OUT) video export or analyser end.
+                                            <div class="description">Mark the end of (OUT) video export or
+                                                analyser end.
                                             </div>
                                         </li>
                                     </ul>
@@ -2510,9 +2576,11 @@
                                                 <div class="key">9</div>
                                                 <div class="key">S</div>
                                             </span>
-                                            <div class="description">Save the current displayed graph configuration to
+                                            <div class="description">Save the current displayed graph
+                                                configuration to
                                                 workspace/favourite key 0 through
-                                                9 (this includes all graph smoothing, expo and min/max values etc.). The
+                                                9 (this includes all graph smoothing, expo and min/max values
+                                                etc.). The
                                                 Shift-S save the configuration to current workspace.</div>
                                         </li>
                                         <li>
@@ -2521,7 +2589,8 @@
                                                 <div class="normal">to</div>
                                                 <div class="key">9</div>
                                             </span>
-                                            <div class="description">Recall workspace/favourite stored in keys 0 through
+                                            <div class="description">Recall workspace/favourite stored in keys 0
+                                                through
                                                 9. Very fast graph configuration
                                                 swapping useful for comparing traces.</div>
                                         </li>
@@ -2530,7 +2599,8 @@
                                                 <div class="key">Shift</div>
                                                 <div class="key">W</div>
                                             </span>
-                                            <div class="description">Show the menu to load default workspace</div>
+                                            <div class="description">Show the menu to load default workspace
+                                            </div>
                                         </li>
                                     </ul>
                                     <ul>
@@ -2553,7 +2623,8 @@
                                                 <div class="normal">to</div>
                                                 <div class="key">9</div>
                                             </span>
-                                            <div class="description">Save the current time to Bookmark hotkeys 1 through
+                                            <div class="description">Save the current time to Bookmark hotkeys 1
+                                                through
                                                 9</div>
                                         </li>
                                         <li>
@@ -2563,7 +2634,8 @@
                                                 <div class="normal">to</div>
                                                 <div class="key">9</div>
                                             </span>
-                                            <div class="description">Recall Bookmark 1 though 9 to jump to specific time
+                                            <div class="description">Recall Bookmark 1 though 9 to jump to
+                                                specific time
                                                 quickly.</div>
                                         </li>
                                         <li>
@@ -2597,7 +2669,8 @@
                                                 <img src="./images/glyphs/scrollwheel.svg" data-toggle="tooltip"
                                                     title="Mouse Scroll Wheel" />
                                             </span>
-                                            <div class="description">Adjust Smoothing of field in graph by hovering
+                                            <div class="description">Adjust Smoothing of field in graph by
+                                                hovering
                                                 field in legend and scroll</div>
                                         </li>
                                         <li>
@@ -2607,7 +2680,8 @@
                                                 <img src="./images/glyphs/scrollwheel.svg" data-toggle="tooltip"
                                                     title="Mouse Scroll Wheel" />
                                             </span>
-                                            <div class="description">Adjust Zoom of field in graph by hovering field in
+                                            <div class="description">Adjust Zoom of field in graph by hovering
+                                                field in
                                                 legend and scroll</div>
                                         </li>
                                         <li>
@@ -2617,7 +2691,8 @@
                                                 <img src="./images/glyphs/scrollwheel.svg" data-toggle="tooltip"
                                                     title="Mouse Scroll Wheel" />
                                             </span>
-                                            <div class="description">Adjust Expo of field in graph by hovering field in
+                                            <div class="description">Adjust Expo of field in graph by hovering
+                                                field in
                                                 legend and scroll</div>
                                         </li>
                                     </ul>
@@ -2647,7 +2722,8 @@
                             <label class="col-sm-3 control-label">Video duration</label>
                             <div class="col-sm-9">
                                 <p class="form-control-static video-duration"></p>
-                                <p>You can use the I (In) and O (Out) keys while viewing the log to mark the start and
+                                <p>You can use the I (In) and O (Out) keys while viewing the log to mark the
+                                    start and
                                     end points
                                     of the video</p>
                             </div>
@@ -2711,10 +2787,12 @@
                             <label class="col-sm-3 control-label">Note</label>
                             <div class="col-sm-9">
                                 <p class="form-control-static">
-                                    If you experience problems with the background flight video being glitchy in the
+                                    If you experience problems with the background flight video being glitchy in
+                                    the
                                     exported video,
                                     <a href="https://github.com/betaflight/blackbox-tools/blob/master/Readme.md"
-                                        target="_blank" rel="noopener noreferrer">follow the instructions here</a> to
+                                        target="_blank" rel="noopener noreferrer">follow the instructions
+                                        here</a> to
                                     re-encode your flight video.
                                 </p>
                             </div>
@@ -2734,7 +2812,8 @@
                                 <label class="col-sm-3 control-label">File size</label>
                                 <div class="col-sm-9">
                                     <p class="form-control-static video-export-size"></p>
-                                    <div class="alert alert-danger" role="alert">You must install this tool as a Chrome
+                                    <div class="alert alert-danger" role="alert">You must install this tool as a
+                                        Chrome
                                         App in order to export videos larger than 500MB</div>
                                 </div>
                             </div>
@@ -2802,11 +2881,14 @@
                                         <table class="motorList">
                                             <!-- list generated here -->
                                         </table>
-                                        <p>The custom mixer settings ONLY affect the craft icon that is displayed over
+                                        <p>The custom mixer settings ONLY affect the craft icon that is
+                                            displayed over
                                             the log.
-                                            Please set the closest craft type (e.g. QuadX) and then identify which
+                                            Please set the closest craft type (e.g. QuadX) and then identify
+                                            which
                                             motors
-                                            are connected to which motor outputs. If you deselect the custom setting,
+                                            are connected to which motor outputs. If you deselect the custom
+                                            setting,
                                             then
                                             the viewer will function as per the original method (i.e. it will
                                             autocalculate
@@ -2852,13 +2934,17 @@
                                             <tr>
                                                 <td>
                                                     <label>Mode</label>
-                                                    <input type="radio" name="stick-mode" value="1">Mode 1</input>
+                                                    <input type="radio" name="stick-mode" value="1">Mode
+                                                    1</input>
                                                     <br>
-                                                    <input type="radio" name="stick-mode" value="2">Mode 2</input>
+                                                    <input type="radio" name="stick-mode" value="2">Mode
+                                                    2</input>
                                                     <br>
-                                                    <input type="radio" name="stick-mode" value="3">Mode 3</input>
+                                                    <input type="radio" name="stick-mode" value="3">Mode
+                                                    3</input>
                                                     <br>
-                                                    <input type="radio" name="stick-mode" value="4">Mode 4</input>
+                                                    <input type="radio" name="stick-mode" value="4">Mode
+                                                    4</input>
                                                     <br>
                                                 </td>
                                                 <td class="modePreview">
@@ -3045,7 +3131,8 @@
                                             <div>
                                                 <div></div>
                                             </div>
-                                            <span>Use Altitude Colored Trail (slower at loading/changing logs)</span>
+                                            <span>Use Altitude Colored Trail (slower at loading/changing
+                                                logs)</span>
                                         </label>
                                     </div>
                                     <table>
@@ -3197,11 +3284,13 @@
                                                 <td></td>
                                             </tr>
                                         </table>
-                                        <p>To use the lap timer feature, you MUST set a"start time" bookmark at the
+                                        <p>To use the lap timer feature, you MUST set a"start time" bookmark at
+                                            the
                                             beginning
                                             of the log/video (where the race starts for example) plus additional
                                             bookmarks
-                                            to mark the start of each lap. Bookmark the video frames where you actually
+                                            to mark the start of each lap. Bookmark the video frames where you
+                                            actually
                                             cross
                                             the start/finish line for best results.
                                         </p>

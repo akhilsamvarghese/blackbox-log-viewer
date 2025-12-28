@@ -793,6 +793,7 @@ function BlackboxLogViewer() {
   function loadFileMessage(fileName) {
     $("#loading-file-text").text(`Trying to load file ${fileName}...`);
     $("#loading-file-text").show();
+    $("#loading-spinner").removeClass("hidden");
   }
 
   function loadFiles(files) {
